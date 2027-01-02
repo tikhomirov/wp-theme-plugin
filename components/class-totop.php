@@ -19,9 +19,9 @@ class ToTop
     public function render_html()
     {
         ?>
-		<div class="back-to-top">
-			<i class="icon-arrow-up"></i>
-		</div>
+		<button type="button" class="back-to-top" aria-label="<?php echo esc_attr__('Наверх', 'wp-theme'); ?>" disabled>
+			<i class="icon-arrow-up" aria-hidden="true"></i>
+		</button>
 		<?php
     }
 
@@ -35,7 +35,11 @@ class ToTop
                     bottom: 30px;
                     right: 15px;
                     opacity: 0;
-                    transition: .3s all ease;
+                    visibility: hidden;
+                    padding: 0;
+                    appearance: none;
+                    touch-action: manipulation;
+                    transition: opacity .3s ease, background-color .3s ease, color .3s ease;
                     cursor: pointer;
                     width: 50px;
                     height: 50px;
@@ -56,8 +60,18 @@ class ToTop
                     background: #32323f;
                     color: #cecece;
                 }
+                .back-to-top:focus-visible {
+                    outline: 2px solid #32323f;
+                    outline-offset: 3px;
+                }
                 .back-to-top.active {
                     opacity: 1;
+                    visibility: visible;
+                }
+                @media (prefers-reduced-motion: reduce) {
+                    .back-to-top {
+                        transition: none;
+                    }
                 }
                 .back-to-top i {
                     display: block;
@@ -75,19 +89,19 @@ class ToTop
         ?>
 		<script>
             jQuery(function ($) {
-                $('.back-to-top').click(function () {
-                    $('body,html').animate({scrollTop: 0}, 150); // 800 - Скорость анимации
+                const button = $('.back-to-top');
+                button.on('click', function () {
+                    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                    window.scrollTo({top: 0, behavior: reducedMotion ? 'instant' : 'smooth'});
                 });
 
-                $(window).scroll(function () {
-                    let scrolled = $(window).scrollTop();
+                function updateButton() {
+                    const visible = $(window).scrollTop() > 350;
+                    button.toggleClass('active', visible).prop('disabled', !visible);
+                }
 
-                    if (scrolled > 350) {
-                        $('.back-to-top').addClass('active');
-                    } else {
-                        $('.back-to-top').removeClass('active');
-                    }
-                });
+                $(window).on('scroll', updateButton);
+                updateButton();
             });
 		</script>
 		<?php
