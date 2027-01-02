@@ -46,7 +46,7 @@ class ToTop
                     text-align: center;
                     overflow: hidden;
                     z-index: 5000;
-                    color: #cecece;
+                    color: #32323f;
                     border: 2px solid #cecece;
                     border-radius: 100px;
                 }
